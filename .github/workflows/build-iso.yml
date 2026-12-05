@@ -1,41 +1,75 @@
 name: Build Nebula Lite ISO
+
 on:
   workflow_dispatch:
   push:
     branches: [main]
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
     timeout-minutes: 360
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Install live-build tools
+        uses: actions/checkout@v7
+
+      - name: Install Debian Trixie build tools
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools grub-pc-bin grub-efi-amd64-bin grub-common isolinux syslinux-common dosfstools mtools rsync curl ca-certificates
-      - name: Validate source tree
+          set -Eeuo pipefail
+          . /etc/os-release
+          test "$VERSION_CODENAME" = "trixie"
+          sed -i 's/^Components: main$/Components: main contrib non-free non-free-firmware/' /etc/apt/sources.list.d/debian.sources
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            live-build debootstrap xorriso squashfs-tools \
+            grub-pc-bin grub-efi-amd64-bin grub-common \
+            isolinux syslinux-common dosfstools mtools \
+            rsync curl ca-certificates file
+
+      - name: Validate scripts and package availability
+        shell: bash
         run: |
+          set -Eeuo pipefail
           bash -n build.sh
-          sh -n auto/config config/hooks/live/0200-nebula-postinstall.hook.chroot
+          sh -n auto/config
+          sh -n config/hooks/live/0200-nebula-postinstall.hook.chroot
           test -s config/package-lists/00-core.list.chroot
+          lb --version
+          mapfile -t packages < <(awk 'NF && $1 !~ /^#/ { for (i = 1; i <= NF; i++) print $i }' config/package-lists/00-core.list.chroot)
+          apt-get -s install --no-install-recommends "${packages[@]}"
+
       - name: Build ISO
-        run: sudo bash ./build.sh
-      - name: Check ISO structure
+        shell: bash
+        run: bash ./build.sh
+
+      - name: Verify ISO and boot structures
+        shell: bash
         run: |
-          test -s dist/nebula-lite-0.1.0-amd64.iso
-          file dist/nebula-lite-0.1.0-amd64.iso
-          xorriso -indev dist/nebula-lite-0.1.0-amd64.iso -report_el_torito as_mkisofs
-          grep -q 'EFI' <(xorriso -indev dist/nebula-lite-0.1.0-amd64.iso -find / -name '*.efi' -print 2>/dev/null) || true
-      - name: Upload ISO and checksum
-        uses: actions/upload-artifact@v4
+          set -Eeuo pipefail
+          ISO="dist/nebula-lite-0.1.0-amd64.iso"
+          test -s "$ISO"
+          file "$ISO"
+          xorriso -indev "$ISO" -report_el_torito as_mkisofs | tee dist/BOOT-REPORT.txt
+          grep -qi "El Torito" dist/BOOT-REPORT.txt
+          xorriso -indev "$ISO" -find / -name BOOTX64.EFI -print | tee dist/EFI-FILES.txt
+          grep -qi "BOOTX64.EFI" dist/EFI-FILES.txt
+          (cd dist && sha256sum -c SHA256SUMS)
+
+      - name: Upload ISO, checksum and boot reports
+        uses: actions/upload-artifact@v7
         with:
           name: nebula-lite-0.1.0-amd64-iso
           path: |
             dist/nebula-lite-0.1.0-amd64.iso
             dist/SHA256SUMS
+            dist/BOOT-REPORT.txt
+            dist/EFI-FILES.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 14

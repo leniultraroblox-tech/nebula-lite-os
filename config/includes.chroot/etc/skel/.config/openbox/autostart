@@ -1,2 +1,2 @@
 tint2 &
-pcmanfm --desktop &
+pcmanfm --desktop --profile=nebula &

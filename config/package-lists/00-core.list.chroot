@@ -1,12 +1,97 @@
+# Kernel, firmware and base tools
 linux-image-amd64
 amd64-microcode
-firmware-linux firmware-amd-graphics firmware-atheros firmware-realtek firmware-brcm80211 firmware-iwlwifi firmware-misc-nonfree bluez-firmware
-sudo dbus-x11 bash-completion ca-certificates locales keyboard-configuration console-setup
-network-manager network-manager-gnome wpasupplicant bluez blueman acpi acpid upower udisks2 polkitd lxpolkit
-xserver-xorg xserver-xorg-video-radeon xserver-xorg-input-libinput x11-xserver-utils xdg-utils xdg-user-dirs libgl1-mesa-dri libglx-mesa0 mesa-utils
-openbox obconf rofi xbindkeys tint2 pcmanfm lxterminal lxappearance xfce4-settings xfce4-power-manager xfce4-notifyd lightdm lightdm-gtk-greeter
-adwaita-icon-theme papirus-icon-theme fonts-dejavu-core fonts-noto-core
-pipewire-audio pipewire-pulse wireplumber pavucontrol alsa-utils v4l-utils
-firefox-esr firefox-esr-l10n-fr abiword gnumeric atril mpv xarchiver synaptic gparted calamares-settings-debian
-ufw gufw unattended-upgrades apt-listchanges tlp tlp-rdw zram-tools
-htop inxi lshw pciutils usbutils smartmontools lm-sensors
+firmware-linux
+firmware-amd-graphics
+firmware-atheros
+firmware-realtek
+firmware-brcm80211
+firmware-iwlwifi
+firmware-misc-nonfree
+bluez-firmware
+sudo
+dbus-x11
+bash-completion
+ca-certificates
+locales
+keyboard-configuration
+console-setup
+
+# Hardware and connectivity
+network-manager
+network-manager-gnome
+wpasupplicant
+bluez
+blueman
+acpi
+acpid
+upower
+udisks2
+polkitd
+lxpolkit
+
+# X11 and Radeon graphics
+xserver-xorg
+xserver-xorg-video-radeon
+xserver-xorg-input-libinput
+x11-xserver-utils
+xdg-utils
+xdg-user-dirs
+libgl1-mesa-dri
+libglx-mesa0
+mesa-utils
+
+# Lightweight desktop
+openbox
+obconf
+rofi
+xbindkeys
+tint2
+pcmanfm
+lxterminal
+lxappearance
+xfce4-settings
+xfce4-power-manager
+xfce4-notifyd
+lightdm
+lightdm-gtk-greeter
+adwaita-icon-theme
+papirus-icon-theme
+fonts-dejavu-core
+fonts-noto-core
+
+# Audio and media
+pipewire-audio
+pipewire-pulse
+wireplumber
+pavucontrol
+alsa-utils
+v4l-utils
+mpv
+
+# Applications and installer
+firefox-esr
+firefox-esr-l10n-fr
+abiword
+gnumeric
+atril
+xarchiver
+synaptic
+gparted
+calamares-settings-debian
+
+# Power, security and diagnostics
+ufw
+gufw
+unattended-upgrades
+apt-listchanges
+tlp
+tlp-rdw
+zram-tools
+htop
+inxi
+lshw
+pciutils
+usbutils
+smartmontools
+lm-sensors
