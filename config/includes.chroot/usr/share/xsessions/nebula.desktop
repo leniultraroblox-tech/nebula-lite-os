@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Nebula Lite
+Comment=Openbox lightweight desktop
+Exec=openbox-session
+Type=Application
