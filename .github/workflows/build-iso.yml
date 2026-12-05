@@ -22,7 +22,7 @@ jobs:
           set -Eeuo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cpio distro-info wget rsync file xorriso squashfs-tools \
+            cpio distro-info wget rsync file debian-archive-keyring xorriso squashfs-tools \
             grub-pc-bin grub-efi-amd64-bin grub-common \
             isolinux syslinux-common dosfstools mtools \
             curl ca-certificates
@@ -41,8 +41,9 @@ jobs:
           test "$(dpkg-deb -f live-build_20250505+deb13u1_all.deb Version)" = "1:20250505+deb13u1"
 
           sudo dpkg -i ./debootstrap_1.0.141_all.deb ./live-build_20250505+deb13u1_all.deb
-          lb --version
-          debootstrap --version
+          dpkg-query -W -f='${Version}\n' live-build | grep -Fx '1:20250505+deb13u1'
+          dpkg-query -W -f='${Version}\n' debootstrap | grep -Fx '1.0.141'
+          test -r /usr/share/keyrings/debian-archive-keyring.gpg
 
       - name: Validate source tree
         shell: bash
@@ -52,7 +53,8 @@ jobs:
           sh -n auto/config
           sh -n config/hooks/live/0200-nebula-postinstall.hook.chroot
           test -s config/package-lists/00-core.list.chroot
-          test "$(lb --version | head -n1 | awk '{print $NF}')" = "1:20250505+deb13u1"
+          test "$(dpkg-query -W -f='${Version}' live-build)" = "1:20250505+deb13u1"
+          test -r /usr/share/keyrings/debian-archive-keyring.gpg
 
       - name: Build ISO
         shell: bash
