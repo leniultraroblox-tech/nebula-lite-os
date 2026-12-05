@@ -60,17 +60,36 @@ jobs:
         shell: bash
         run: sudo bash ./build.sh
 
-      - name: Verify ISO and boot structures
+      - name: Prepare build outputs for verification
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test -s dist/nebula-lite-0.1.0-amd64.iso
+          sudo chown -R "$(id -u):$(id -g)" dist
+
+      - name: Verify ISO and BIOS/UEFI boot structures
         shell: bash
         run: |
           set -Eeuo pipefail
           ISO="dist/nebula-lite-0.1.0-amd64.iso"
           test -s "$ISO"
-          file "$ISO"
-          xorriso -indev "$ISO" -report_el_torito as_mkisofs | tee dist/BOOT-REPORT.txt
-          grep -qi "El Torito" dist/BOOT-REPORT.txt
-          xorriso -indev "$ISO" -find / -name BOOTX64.EFI -print | tee dist/EFI-FILES.txt
-          grep -qi "BOOTX64.EFI" dist/EFI-FILES.txt
+          file "$ISO" | tee dist/ISO-FILE.txt
+
+          # Check the El Torito catalog advertises both BIOS and UEFI boot images.
+          xorriso -indev "$ISO" -report_el_torito as_mkisofs > dist/BOOT-REPORT.txt
+          grep -q -- "-b '/isolinux/isolinux.bin'" dist/BOOT-REPORT.txt
+          grep -q -- "-e '/boot/grub/efi.img'" dist/BOOT-REPORT.txt
+
+          # The UEFI loader lives inside the FAT filesystem image embedded in the ISO.
+          EFI_IMG="$RUNNER_TEMP/nebula-efi.img"
+          EFI_LOADER="$RUNNER_TEMP/BOOTX64.EFI"
+          xorriso -osirrox on -indev "$ISO" -extract /boot/grub/efi.img "$EFI_IMG"
+          test -s "$EFI_IMG"
+          mdir -i "$EFI_IMG" ::/EFI/BOOT
+          mcopy -i "$EFI_IMG" ::/EFI/BOOT/BOOTX64.EFI "$EFI_LOADER"
+          test -s "$EFI_LOADER"
+          printf '%s\n' 'EFI/BOOT/BOOTX64.EFI verified inside /boot/grub/efi.img' > dist/EFI-FILES.txt
+
           (cd dist && sha256sum -c SHA256SUMS)
 
       - name: Upload ISO, checksum and boot reports
