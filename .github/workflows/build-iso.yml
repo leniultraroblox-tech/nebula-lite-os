@@ -22,7 +22,7 @@ jobs:
           sh -n auto/config config/hooks/live/0200-nebula-postinstall.hook.chroot
           test -s config/package-lists/00-core.list.chroot
       - name: Build ISO
-        run: sudo ./build.sh
+        run: sudo bash ./build.sh
       - name: Check ISO structure
         run: |
           test -s dist/nebula-lite-0.1.0-amd64.iso
