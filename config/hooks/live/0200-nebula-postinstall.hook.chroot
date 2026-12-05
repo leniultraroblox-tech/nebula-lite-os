@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+printf 'LANG=fr_FR.UTF-8\n' > /etc/default/locale
+if command -v locale-gen >/dev/null 2>&1; then sed -i 's/^# *fr_FR.UTF-8 UTF-8/fr_FR.UTF-8 UTF-8/' /etc/locale.gen 2>/dev/null || true; locale-gen fr_FR.UTF-8 || true; fi
+for unit in NetworkManager.service acpid.service tlp.service lightdm.service ufw.service fstrim.timer unattended-upgrades.service zramswap.service; do systemctl enable "$unit" || true; done
+systemctl set-default graphical.target || true
