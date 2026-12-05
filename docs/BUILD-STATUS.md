@@ -1,11 +1,13 @@
 # Build status
 
-The build is executed in a Debian 13 Trixie container on a GitHub-hosted runner. This deliberately matches the target distribution's live-build toolchain rather than using Ubuntu's older live-build package.
+The build runs directly on a GitHub-hosted Ubuntu VM (not inside a Docker job container). This allows live-build to mount /proc and /dev/pts inside its temporary chroot.
+
+The runner installs Debian Trixie's official live-build 1:20250505+deb13u1 and debootstrap 1.0.141 packages from deb.debian.org, verifies their published SHA-256 checksums, and uses the Ubuntu host's mount-capable environment for the actual chroot build.
 
 The workflow performs:
 - shell syntax checks;
-- an APT simulation to validate every requested package name and dependency;
-- the live-build ISO generation;
+- Debian tool package version and checksum checks;
+- live-build ISO generation;
 - ISO file, El Torito, EFI loader and SHA-256 checks;
 - upload of the ISO and verification reports as a workflow artifact.
 

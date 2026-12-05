@@ -11,28 +11,40 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    container:
-      image: debian:trixie
     timeout-minutes: 360
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Install Debian Trixie build tools
+      - name: Install host tools and Debian Trixie live-build
         shell: bash
         run: |
           set -Eeuo pipefail
-          . /etc/os-release
-          test "$VERSION_CODENAME" = "trixie"
-          sed -i 's/^Components: main$/Components: main contrib non-free non-free-firmware/' /etc/apt/sources.list.d/debian.sources
-          apt-get update
-          apt-get install -y --no-install-recommends \
-            live-build debootstrap xorriso squashfs-tools \
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cpio distro-info wget rsync file xorriso squashfs-tools \
             grub-pc-bin grub-efi-amd64-bin grub-common \
             isolinux syslinux-common dosfstools mtools \
-            rsync curl ca-certificates file
+            curl ca-certificates
 
-      - name: Validate scripts and package availability
+          mkdir -p "$RUNNER_TEMP/debian-live-tools"
+          cd "$RUNNER_TEMP/debian-live-tools"
+          curl -fsSLo debootstrap_1.0.141_all.deb \
+            https://deb.debian.org/debian/pool/main/d/debootstrap/debootstrap_1.0.141_all.deb
+          curl -fsSLo live-build_20250505+deb13u1_all.deb \
+            https://deb.debian.org/debian/pool/main/l/live-build/live-build_20250505+deb13u1_all.deb
+
+          echo "8c02cb8ad712eb67afb0d23fab175c562804cc97eda70b70cb0f3bc2a21732d7  debootstrap_1.0.141_all.deb" | sha256sum -c -
+          echo "58e09779881cbcc631c49ceb703413e0247a87db01823e597b2a1c40a2afd8f4  live-build_20250505+deb13u1_all.deb" | sha256sum -c -
+
+          test "$(dpkg-deb -f debootstrap_1.0.141_all.deb Version)" = "1.0.141"
+          test "$(dpkg-deb -f live-build_20250505+deb13u1_all.deb Version)" = "1:20250505+deb13u1"
+
+          sudo dpkg -i ./debootstrap_1.0.141_all.deb ./live-build_20250505+deb13u1_all.deb
+          lb --version
+          debootstrap --version
+
+      - name: Validate source tree
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -40,13 +52,11 @@ jobs:
           sh -n auto/config
           sh -n config/hooks/live/0200-nebula-postinstall.hook.chroot
           test -s config/package-lists/00-core.list.chroot
-          lb --version
-          mapfile -t packages < <(awk 'NF && $1 !~ /^#/ { for (i = 1; i <= NF; i++) print $i }' config/package-lists/00-core.list.chroot)
-          apt-get -s install --no-install-recommends "${packages[@]}"
+          test "$(lb --version | head -n1 | awk '{print $NF}')" = "1:20250505+deb13u1"
 
       - name: Build ISO
         shell: bash
-        run: bash ./build.sh
+        run: sudo bash ./build.sh
 
       - name: Verify ISO and boot structures
         shell: bash

@@ -3,7 +3,7 @@
 | Test | Status / proof |
 |---|---|
 | Shell syntax | Checked by GitHub Actions before the build |
-| Package availability | APT dependency simulation in Debian Trixie |
+| Debian Trixie live-build toolchain | Exact package versions and SHA-256 verified before build |
 | ISO creation | Pending successful workflow |
 | ISO image format | Checked with `file` |
 | BIOS boot catalog | El Torito report saved as `BOOT-REPORT.txt` |
