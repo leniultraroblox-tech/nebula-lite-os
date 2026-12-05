@@ -26,7 +26,7 @@ L'archive contient l'ISO, son fichier SHA-256 et les rapports de vérification d
 
 ## Session Live
 
-Le compte Live est configuré avec le nom `nebula`. Le mot de passe Live standard de Debian Live est `live`. Il ne faut pas réutiliser ce mot de passe pour un compte installé ; l'installateur doit définir le compte du système installé.
+Le compte Live `nebula` est créé directement dans l'image pendant la construction, avec le mot de passe temporaire `live`. LightDM est configuré pour ouvrir automatiquement la session graphique `nebula`. Si un terminal ou un écran de verrouillage demande un mot de passe, utiliser `live`. Ce mot de passe est public et ne doit pas être conservé pour un compte installé ; l'installateur doit définir un mot de passe personnel.
 
 ## Limites et validation
 

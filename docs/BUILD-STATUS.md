@@ -12,3 +12,6 @@ The workflow performs:
 - upload of the ISO and verification reports as a workflow artifact.
 
 An ISO is not considered delivered until the workflow is green and the artifact is present. A successful build does not prove that the image has been tested on the physical Toshiba laptop.
+
+
+The live account `nebula` is created during the chroot build with a temporary password of `live`; LightDM is configured for automatic graphical login. This avoids relying only on first-boot live-config account creation. The password remains a public temporary live-session password, not a secure installed-user password.

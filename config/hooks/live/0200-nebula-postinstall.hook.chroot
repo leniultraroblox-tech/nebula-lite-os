@@ -1,6 +1,28 @@
 #!/bin/sh
 set -eu
+
+# Set the live locale.
 printf 'LANG=fr_FR.UTF-8\n' > /etc/default/locale
-if command -v locale-gen >/dev/null 2>&1; then sed -i 's/^# *fr_FR.UTF-8 UTF-8/fr_FR.UTF-8 UTF-8/' /etc/locale.gen 2>/dev/null || true; locale-gen fr_FR.UTF-8 || true; fi
-for unit in NetworkManager.service acpid.service tlp.service lightdm.service ufw.service fstrim.timer unattended-upgrades.service zramswap.service; do systemctl enable "$unit" || true; done
+if command -v locale-gen >/dev/null 2>&1; then
+  sed -i 's/^# *fr_FR.UTF-8 UTF-8/fr_FR.UTF-8 UTF-8/' /etc/locale.gen 2>/dev/null || true
+  locale-gen fr_FR.UTF-8 || true
+fi
+
+# Create the live user in the image itself. This avoids depending on a
+# first-boot live-config user-setup step for the graphical login to work.
+if ! id nebula >/dev/null 2>&1; then
+  useradd --create-home --shell /bin/bash nebula
+fi
+printf '%s\n' 'nebula:live' | chpasswd
+for group in sudo audio cdrom dip floppy video plugdev netdev powerdev scanner bluetooth; do
+  if getent group "$group" >/dev/null 2>&1; then
+    usermod --append --groups "$group" nebula
+  fi
+done
+chown -R nebula:nebula /home/nebula
+
+# Enable useful hardware/power/security services where present.
+for unit in NetworkManager.service acpid.service tlp.service lightdm.service ufw.service fstrim.timer unattended-upgrades.service zramswap.service; do
+  systemctl enable "$unit" || true
+done
 systemctl set-default graphical.target || true
