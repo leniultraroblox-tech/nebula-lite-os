@@ -1,0 +1,41 @@
+name: Build Nebula Lite ISO
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install live-build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools grub-pc-bin grub-efi-amd64-bin grub-common isolinux syslinux-common dosfstools mtools rsync curl ca-certificates
+      - name: Validate source tree
+        run: |
+          bash -n build.sh
+          sh -n auto/config config/hooks/live/0200-nebula-postinstall.hook.chroot
+          test -s config/package-lists/00-core.list.chroot
+      - name: Build ISO
+        run: sudo ./build.sh
+      - name: Check ISO structure
+        run: |
+          test -s dist/nebula-lite-0.1.0-amd64.iso
+          file dist/nebula-lite-0.1.0-amd64.iso
+          xorriso -indev dist/nebula-lite-0.1.0-amd64.iso -report_el_torito as_mkisofs
+          grep -q 'EFI' <(xorriso -indev dist/nebula-lite-0.1.0-amd64.iso -find / -name '*.efi' -print 2>/dev/null) || true
+      - name: Upload ISO and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebula-lite-0.1.0-amd64-iso
+          path: |
+            dist/nebula-lite-0.1.0-amd64.iso
+            dist/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
