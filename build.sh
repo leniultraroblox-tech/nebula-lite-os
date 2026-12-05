@@ -9,7 +9,7 @@ if (( ${#missing[@]} )); then printf 'Missing tools: %s\n' "${missing[*]}" >&2; 
 [[ "$(dpkg --print-architecture)" == amd64 ]] || { echo 'amd64 host required'; exit 3; }
 export DEBIAN_FRONTEND=noninteractive
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1796169600}"
-./auto/config
+sh ./auto/config
 lb build
 mkdir -p dist
 mapfile -t images < <(find . -maxdepth 2 -type f -name '*.iso' -not -path './dist/*' -print | sort)
